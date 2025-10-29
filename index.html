@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <!-- Mengatur karakter dokumen dan agar tampilan responsif di berbagai perangkat -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Judul yang akan muncul di tab browser -->
+  <title>Perbandingan PDAM Kecamatan di Bantul (Pelanggan, Air Disalurkan, dan Nilai) Tahun 2021 dan 2024</title>
+
+  <!-- ====== LIBRARY EKSTERNAL ====== -->
+  <!-- Chart.js: digunakan untuk membuat grafik perbandingan data -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Leaflet CSS & JS: digunakan untuk menampilkan peta interaktif dari OpenStreetMap -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+  <!-- ====== TAMPILAN STYLE HALAMAN UTAMA ====== -->
+  <style>
+    /* Mengatur tampilan umum seluruh halaman */
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif; /* jenis huruf utama */
+      background: linear-gradient(to bottom right, #007b7f, #009f87); /* gradasi warna latar belakang */
+      color: white; /* warna teks utama */
+      margin: 40px; /* jarak dari tepi layar */
+    }
+
+    /* Judul utama halaman */
+    h1 {
+      text-align: center;
+      color: #ffffff;
+      margin-bottom: 30px;
+      text-shadow: 1px 1px 4px rgba(0,0,0,0.3); /* efek bayangan lembut */
+    }
+
+    /* Gambar bagian atas (peta Bantul) */
+    .top-image {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .top-image img {
+      width: 80%;
+      max-width: 900px;
+      border-radius: 12px; /* sudut gambar membulat */
+      box-shadow: 0 4px 15px rgba(0,0,0,0.4); /* efek bayangan */
+    }
+
+    /* Tabel data PDAM */
+    table {
+      width: 100%;
+      border-collapse: collapse; /* menghilangkan jarak antar garis */
+      background-color: rgba(255, 255, 255, 0.15); /* transparansi tabel */
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 40px;
+    }
+
+    th, td {
+      border: 1px solid rgba(255,255,255,0.2);
+      padding: 10px 14px;
+      text-align: right;
+      color: #f5f5f5;
+    }
+
+    th {
+      background-color: rgba(0,0,0,0.3);
+      text-align: center;
+      font-weight: bold;
+    }
+
+    td:first-child {
+      text-align: left; /* kolom nama kecamatan rata kiri */
+      font-weight: bold;
+    }
+
+    tr:hover {
+      background-color: rgba(255,255,255,0.1); /* efek hover */
+    }
+
+    /* Area grafik Chart.js */
+    #chartContainer {
+      width: 95%;
+      max-width: 1200px;
+      margin: 0 auto 50px auto;
+      background-color: rgba(255, 255, 255, 0.15);
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.25);
+    }
+
+    /* Ukuran kanvas grafik */
+    canvas {
+      width: 100% !important;
+      height: 500px !important;
+    }
+
+    /* Area peta Leaflet */
+    #map {
+      height: 450px;
+      width: 95%;
+      max-width: 1200px;
+      margin: 0 auto;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.25);
+    }
+
+    /* Bagian footer */
+    .footer {
+      text-align: center;
+      margin-top: 30px;
+      color: #e0e0e0;
+      font-size: 0.9em;
+    }
+
+    .footer a {
+      color: #fff;
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ====== GAMBAR BAGIAN ATAS ====== -->
+  <div class="top-image">
+    <img src="bantul.png" alt="Peta Kabupaten Bantul" style="width: 300px; border-radius:10px;">
+  </div>
+
+  <!-- ====== JUDUL HALAMAN ====== -->
+  <h1>Perbandingan PDAM Kecamatan di Bantul<br>(Pelanggan, Air Disalurkan, dan Nilai)<br>Tahun 2021 dan 2024</h1>
+
+  <!-- ====== TABEL DATA PDAM ====== -->
+  <table>
+    <tr>
+      <th>Kecamatan</th>
+      <th>Pelanggan 2021</th>
+      <th>Pelanggan 2024</th>
+      <th>Air Disalurkan (m³) 2021</th>
+      <th>Air Disalurkan (m³) 2024</th>
+      <th>Nilai (Rp) 2021</th>
+      <th>Nilai (Rp) 2024</th>
+    </tr>
+    <!-- Data tiap kecamatan -->
+    <tr><td>Srandakan</td><td>332</td><td>355</td><td>52894</td><td>59821</td><td>329120600</td><td>396823200</td></tr>
+    <tr><td>Sanden</td><td>37</td><td>42</td><td>4982</td><td>5466</td><td>30966600</td><td>34345800</td></tr>
+    <tr><td>Kretek</td><td>96</td><td>187</td><td>9844</td><td>18236</td><td>63349200</td><td>121667900</td></tr>
+    <tr><td>Pundong</td><td>1392</td><td>2380</td><td>205861</td><td>302125</td><td>1266983700</td><td>1913352000</td></tr>
+    <tr><td>Bantul</td><td>1406</td><td>1663</td><td>283027</td><td>319061</td><td>1715585400</td><td>2036682900</td></tr>
+    <tr><td>Jetis</td><td>1450</td><td>1911</td><td>258190</td><td>288232</td><td>1580654300</td><td>1859669600</td></tr>
+    <tr><td>Imogiri</td><td>1299</td><td>1747</td><td>269033</td><td>278939</td><td>1605062600</td><td>1732334100</td></tr>
+    <tr><td>Piyungan</td><td>2427</td><td>3013</td><td>419013</td><td>509866</td><td>2797693200</td><td>3555831900</td></tr>
+    <tr><td>Sewon</td><td>2492</td><td>3247</td><td>526260</td><td>728890</td><td>3605872200</td><td>5105217200</td></tr>
+    <tr><td>Kasihan</td><td>6704</td><td>8631</td><td>1153822</td><td>1491951</td><td>7673364600</td><td>10177272500</td></tr>
+  </table>
+
+  <!-- ====== GRAFIK PERBANDINGAN MENGGUNAKAN CHART.JS ====== -->
+  <div id="chartContainer">
+    <canvas id="chartPelanggan"></canvas>
+  </div>
+
+  <!-- ====== PETA INTERAKTIF LEAFLET ====== -->
+  <div id="map"></div>
+
+  <!-- ====== FOOTER (Sumber data) ====== -->
+  <div class="footer">
+    <p>Data sumber: <strong>Badan Pusat Statistik (BPS) Kabupaten Bantul</strong> | Website ini dibuat untuk pembelajaran HTML, Chart.js, dan Leaflet.js</p>
+  </div>
+
+  <!-- ====== SCRIPT JAVASCRIPT INTERAKTIF ====== -->
+  <script>
+    /* ====== DATA UNTUK GRAFIK ====== */
+    const labels = ['Srandakan','Sanden','Kretek','Pundong','Bantul','Jetis','Imogiri','Piyungan','Sewon','Kasihan'];
+    const pelanggan2021 = [332,37,96,1392,1406,1450,1299,2427,2492,6704];
+    const pelanggan2024 = [355,42,187,2380,1663,1911,1747,3013,3247,8631];
+
+    /* ====== PEMBUATAN GRAFIK BAR MENGGUNAKAN CHART.JS ====== */
+    const ctx = document.getElementById('chartPelanggan').getContext('2d');
+    new Chart(ctx, {
+      type: 'bar', // tipe grafik batang
+      data: {
+        labels: labels,
+        datasets: [
+          {
+            label: 'Pelanggan 2021',
+            data: pelanggan2021,
+            backgroundColor: 'rgba(54, 162, 235, 0.8)',
+            borderRadius: 6
+          },
+          {
+            label: 'Pelanggan 2024',
+            data: pelanggan2024,
+            backgroundColor: 'rgba(75, 192, 75, 0.8)',
+            borderRadius: 6
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          title: {
+            display: true,
+            text: 'Perbandingan Jumlah Pelanggan PDAM per Kecamatan (2021 vs 2024)',
+            color: '#fff',
+            font: { size: 20, weight: 'bold' }
+          },
+          legend: { position: 'top', labels: { color: '#fff' } },
+          tooltip: { backgroundColor: '#004d40', titleColor: '#fff', bodyColor: '#fff' }
+        },
+        scales: {
+          x: { ticks: { color: '#fff' }, grid: { display: false } },
+          y: { beginAtZero: true, ticks: { color: '#fff' }, grid: { color: 'rgba(255,255,255,0.2)' } }
+        }
+      }
+    });
+
+    /* ====== PEMBUATAN PETA MENGGUNAKAN LEAFLET ====== */
+    const map = L.map('map').setView([-7.930, 110.330], 11); // posisi awal (Kabupaten Bantul)
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 18,
+      attribution: '&copy; OpenStreetMap contributors' // sumber peta
+    }).addTo(map);
+
+    // Menambahkan marker lokasi Bantul
+    L.marker([-7.921, 110.330]).addTo(map)
+      .bindPopup("<b>Kabupaten Bantul</b><br>Daerah Istimewa Yogyakarta.")
+      .openPopup();
+  </script>
+
+</body>
+</html>
